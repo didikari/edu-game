@@ -130,9 +130,9 @@
                 <div>
                     <h3 class="text-lg font-semibold mb-4">Kontak</h3>
                     <div class="text-gray-300 space-y-2">
-                        <p><i class="fas fa-envelope mr-2"></i>info@edu-game.com</p>
-                        <p><i class="fas fa-phone mr-2"></i>+62 123 456 789</p>
-                        <p><i class="fas fa-map-marker-alt mr-2"></i>Jakarta, Indonesia</p>
+                        <p><i class="fas fa-envelope mr-2"></i>info@didikari.my.id</p>
+                        <p><i class="fas fa-phone mr-2"></i>+62 852 151 77089</p>
+                        <p><i class="fas fa-map-marker-alt mr-2"></i>Bojonegoro, Jawa Timur</p>
                     </div>
                 </div>
             </div>
