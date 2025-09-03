@@ -24,7 +24,7 @@ Route::prefix('student')->name('student.')->group(function () {
 });
 
 // Authentication routes
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::get('/login', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -47,6 +47,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/classrooms/{classroom}/edit', [AdminController::class, 'editClassroom'])->name('classrooms.edit');
     Route::put('/classrooms/{classroom}', [AdminController::class, 'updateClassroom'])->name('classrooms.update');
     Route::delete('/classrooms/{classroom}', [AdminController::class, 'deleteClassroom'])->name('classrooms.delete');
+
+    // Results management
+    Route::get('/results', [AdminController::class, 'results'])->name('results');
 });
 
 // Guru routes
