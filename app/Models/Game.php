@@ -16,6 +16,8 @@ class Game extends Model
         'classroom_id',
         'user_id',
         'status',
+        'time_limit',
+        'max_participants',
     ];
 
     /**

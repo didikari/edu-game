@@ -31,14 +31,7 @@
                 </div>
 
                 <!-- Time Limit Warning -->
-                <div class="time-limit-warning bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-                    <div class="flex items-center justify-center">
-                        <i class="fas fa-clock text-red-600 mr-2"></i>
-                        <span class="text-red-800 font-semibold">
-                            Waktu tersisa: <span id="time-limit-{{ $index }}" class="text-xl">02:00</span>
-                        </span>
-                    </div>
-                </div>
+                <!-- Timer per soal dihapus, gunakan timer utama di Progress Game -->
 
                 <!-- Flash Card -->
                 <div class="flash-card-container text-center mb-6">
@@ -108,13 +101,7 @@
     @endforeach
 </form>
 
-<!-- Game Timer -->
-<div class="fixed bottom-6 right-6 bg-white rounded-full shadow-lg p-4">
-    <div class="text-center">
-        <div class="text-2xl font-bold text-yellow-600" id="timer">00:00</div>
-        <div class="text-sm text-gray-500">Waktu</div>
-    </div>
-</div>
+<!-- Game Timer sudah ada di play-game.blade.php -->
 
 <script>
     // Flash Card specific logic
@@ -124,7 +111,7 @@
         // Time limit countdown for each question
         flashCards.forEach((card, index) => {
             let timeLeft = 120; // 2 minutes in seconds
-            const timeLimitElement = document.getElementById(`time-limit-${index}`);
+            // Timer per soal sudah dihapus, gunakan timer utama
 
             // Start countdown
             const countdown = setInterval(() => {
@@ -155,9 +142,21 @@
                         timeLimitElement.parentElement.parentElement.classList.add('bg-red-200',
                             'border-red-600');
                     }
-                    // Show warning
-                    alert('Waktu habis! Game akan di-submit otomatis.');
-                    document.getElementById('game-form').submit();
+                    // Show SweetAlert warning
+                    Swal.fire({
+                        title: '⏰ Waktu Habis!',
+                        text: 'Game akan di-submit otomatis karena waktu sudah habis.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#f59e0b',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        timer: 2000,
+                        timerProgressBar: true,
+                        willClose: () => {
+                            document.getElementById('game-form').submit();
+                        }
+                    });
                 }
 
                 timeLeft--;

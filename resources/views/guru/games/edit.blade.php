@@ -81,21 +81,50 @@
                         @enderror
                     </div>
 
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="classroom_id" class="block text-sm font-medium text-gray-700 mb-2">
+                                Kelas <span class="text-red-500">*</span>
+                            </label>
+                            <select id="classroom_id" name="classroom_id" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('classroom_id') border-red-500 @enderror">
+                                <option value="">Pilih kelas...</option>
+                                @foreach ($classrooms as $classroom)
+                                    <option value="{{ $classroom->id }}"
+                                        {{ old('classroom_id', $game->classroom_id) == $classroom->id ? 'selected' : '' }}>
+                                        {{ $classroom->name }} - {{ $classroom->school_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('classroom_id')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="time_limit" class="block text-sm font-medium text-gray-700 mb-2">
+                                Waktu Permainan (detik) <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" id="time_limit" name="time_limit" min="10" max="300" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('time_limit') border-red-500 @enderror"
+                                value="{{ old('time_limit', $game->time_limit ?? 30) }}">
+                            <p class="mt-1 text-xs text-gray-500">Minimal 10 detik, maksimal 5 menit (300 detik)</p>
+                            @error('time_limit')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
                     <div>
-                        <label for="classroom_id" class="block text-sm font-medium text-gray-700 mb-2">
-                            Kelas <span class="text-red-500">*</span>
+                        <label for="max_participants" class="block text-sm font-medium text-gray-700 mb-2">
+                            Maksimal Peserta <span class="text-red-500">*</span>
                         </label>
-                        <select id="classroom_id" name="classroom_id" required
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('classroom_id') border-red-500 @enderror">
-                            <option value="">Pilih kelas...</option>
-                            @foreach ($classrooms as $classroom)
-                                <option value="{{ $classroom->id }}"
-                                    {{ old('classroom_id', $game->classroom_id) == $classroom->id ? 'selected' : '' }}>
-                                    {{ $classroom->name }} - {{ $classroom->school_name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('classroom_id')
+                        <input type="number" id="max_participants" name="max_participants" min="1" max="100"
+                            required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('max_participants') border-red-500 @enderror"
+                            value="{{ old('max_participants', $game->max_participants ?? 50) }}">
+                        <p class="mt-1 text-xs text-gray-500">Maksimal 100 peserta</p>
+                        @error('max_participants')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>

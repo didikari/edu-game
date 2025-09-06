@@ -7,6 +7,15 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Result Header -->
             <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 text-center">
+                @if (isset($message))
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                        <div class="flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-600 mr-2"></i>
+                            <span class="text-yellow-800 font-semibold">{{ $message }}</span>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="mb-6">
                     <div class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fas fa-trophy text-3xl text-green-600"></i>

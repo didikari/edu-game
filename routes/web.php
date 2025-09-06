@@ -111,3 +111,6 @@ Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru|admin'])->g
     // Results
     Route::get('/results', [GuruController::class, 'results'])->name('results.index');
 });
+
+// Student timer API
+Route::get('/student/game/{game}/timer', [StudentController::class, 'getGameTimer'])->name('student.game.timer');

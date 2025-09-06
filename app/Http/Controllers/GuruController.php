@@ -111,6 +111,8 @@ class GuruController extends Controller
             'classroom_id' => 'required|exists:classrooms,id',
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'exists:questions,id',
+            'time_limit' => 'required|integer|min:10|max:300', // 10 detik - 5 menit
+            'max_participants' => 'required|integer|min:1|max:100', // 1-100 peserta
         ];
     }
 

@@ -4,8 +4,8 @@
     <input type="hidden" name="time_spent" id="time-spent" value="0">
 
     @foreach ($questions as $index => $question)
-        <div class="question-container bg-white rounded-2xl shadow-xl p-8 mb-6"
-            data-question="{{ $index + 1 }}" style="display: {{ $index === 0 ? 'block' : 'none' }}">
+        <div class="question-container bg-white rounded-2xl shadow-xl p-8 mb-6" data-question="{{ $index + 1 }}"
+            style="display: {{ $index === 0 ? 'block' : 'none' }}">
 
             <div class="mb-6">
                 <div class="flex items-center justify-between mb-4">
@@ -19,7 +19,8 @@
 
                 <!-- Countdown Timer -->
                 <div class="countdown-timer text-center mb-6">
-                    <div class="bg-gradient-to-r from-red-500 to-pink-500 rounded-full w-24 h-24 mx-auto flex items-center justify-center shadow-lg">
+                    <div
+                        class="bg-gradient-to-r from-red-500 to-pink-500 rounded-full w-24 h-24 mx-auto flex items-center justify-center shadow-lg">
                         <div class="text-white text-3xl font-bold" id="countdown-{{ $index }}">30</div>
                     </div>
                     <div class="text-sm text-gray-600 mt-2">Detik tersisa</div>
@@ -33,8 +34,8 @@
                         @foreach ($question->options as $optionIndex => $option)
                             <label
                                 class="flex items-center p-4 border-2 border-red-200 rounded-lg hover:bg-red-50 cursor-pointer transition duration-200 hover:scale-105">
-                                <input type="radio" name="answers[{{ $question->id }}]"
-                                    value="{{ $option }}" class="mr-3 text-red-600 focus:ring-red-500">
+                                <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option }}"
+                                    class="mr-3 text-red-600 focus:ring-red-500">
                                 <span class="text-gray-900 font-medium">{{ $option }}</span>
                                 <div class="ml-auto">
                                     <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">
@@ -104,13 +105,7 @@
     @endforeach
 </form>
 
-<!-- Game Timer -->
-<div class="fixed bottom-6 right-6 bg-white rounded-full shadow-lg p-4">
-    <div class="text-center">
-        <div class="text-2xl font-bold text-red-600" id="timer">00:00</div>
-        <div class="text-sm text-gray-500">Total Waktu</div>
-    </div>
-</div>
+<!-- Game Timer sudah ada di play-game.blade.php -->
 
 <script>
     // Quiz Race specific logic
@@ -124,7 +119,7 @@
             const countdownElement = container.querySelector(`#countdown-${index}`);
             if (countdownElement) {
                 countdownTimers[index] = 30; // 30 seconds per question
-                
+
                 // Start countdown for first question
                 if (index === 0) {
                     startCountdown(index);
@@ -189,7 +184,7 @@
             input.addEventListener('change', function() {
                 const questionContainer = this.closest('.question-container');
                 const questionIndex = parseInt(questionContainer.dataset.question) - 1;
-                
+
                 // Auto-advance after 1 second
                 setTimeout(() => {
                     if (questionIndex < questionContainers.length - 1) {
@@ -209,8 +204,9 @@
                 clearTimeout(typingTimer);
                 typingTimer = setTimeout(() => {
                     const questionContainer = this.closest('.question-container');
-                    const questionIndex = parseInt(questionContainer.dataset.question) - 1;
-                    
+                    const questionIndex = parseInt(questionContainer.dataset.question) -
+                        1;
+
                     if (questionIndex < questionContainers.length - 1) {
                         currentQuestionIndex = questionIndex + 1;
                         showQuestion(currentQuestionIndex);
@@ -227,15 +223,18 @@
         transform: scale(1.02);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
-    
+
     .countdown-timer .animate-pulse {
         animation: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
-    
+
     @keyframes pulse {
-        0%, 100% {
+
+        0%,
+        100% {
             opacity: 1;
         }
+
         50% {
             opacity: .5;
         }

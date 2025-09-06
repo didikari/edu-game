@@ -32,9 +32,15 @@
             <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-gray-900">Progress Game</h3>
-                    <span class="text-sm text-gray-500">
-                        {{ session('student_name') }} - {{ \App\Models\Classroom::find(session('classroom_id'))->name }}
-                    </span>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="timer">00:00</div>
+                            <div class="text-xs text-gray-500">Waktu Tersisa</div>
+                        </div>
+                        <span class="text-sm text-gray-500">
+                            {{ session('student_name') }} - {{ \App\Models\Classroom::find(session('classroom_id'))->name }}
+                        </span>
+                    </div>
                 </div>
                 <div class="w-full bg-gray-200 rounded-full h-2">
                     <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"
@@ -65,24 +71,106 @@
         <script>
             let currentQuestion = 1;
             const totalQuestions = {{ $questions->count() }};
-            let startTime = Date.now();
+            const gameId = {{ $game->id }};
+            let timeLeft = 0;
+            let elapsedTime = 0;
             let timerInterval;
 
             function startTimer() {
+                // Get initial timer from server
+                updateTimerFromServer();
+
+                // Update timer every second
                 timerInterval = setInterval(() => {
-                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
-                    const minutes = Math.floor(elapsed / 60);
-                    const seconds = elapsed % 60;
-                    const timerElement = document.getElementById('timer');
-                    if (timerElement) {
-                        timerElement.textContent =
-                            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-                    }
-                    const timeSpentElement = document.getElementById('time-spent');
-                    if (timeSpentElement) {
-                        timeSpentElement.value = elapsed;
-                    }
+                    updateTimerFromServer();
                 }, 1000);
+            }
+
+            function updateTimerFromServer() {
+                fetch(`/student/game/${gameId}/timer`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            console.error('Timer error:', data.error);
+                            if (data.error === 'Game already completed') {
+                                window.location.href = '/student/results';
+                            }
+                            return;
+                        }
+
+                        timeLeft = data.timeLeft;
+                        elapsedTime = data.elapsedTime;
+
+                        const minutes = Math.floor(timeLeft / 60);
+                        const seconds = timeLeft % 60;
+                        const timerElement = document.getElementById('timer');
+                        if (timerElement) {
+                            timerElement.textContent =
+                                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                            // Change color when time is running low
+                            if (timeLeft <= 10) {
+                                timerElement.className = 'text-2xl font-bold text-red-600';
+                            } else if (timeLeft <= 30) {
+                                timerElement.className = 'text-2xl font-bold text-yellow-600';
+                            } else {
+                                timerElement.className = 'text-2xl font-bold text-blue-600';
+                            }
+                        }
+
+                        // Update time spent for form submission
+                        const timeSpentElement = document.getElementById('time-spent');
+                        if (timeSpentElement) {
+                            timeSpentElement.value = elapsedTime;
+                        }
+
+                        // Auto submit when time runs out
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+
+                            // Set time_spent to elapsed time
+                            const timeSpentElement = document.getElementById('time-spent');
+                            if (timeSpentElement) {
+                                timeSpentElement.value = elapsedTime;
+                            }
+
+                            // Add flag to indicate auto-submit due to time limit
+                            const autoSubmitInput = document.createElement('input');
+                            autoSubmitInput.type = 'hidden';
+                            autoSubmitInput.name = 'auto_submit';
+                            autoSubmitInput.value = '1';
+
+                            const form = document.querySelector('form');
+                            if (form) {
+                                form.appendChild(autoSubmitInput);
+                            }
+
+                            // Show SweetAlert for time up
+                            Swal.fire({
+                                title: '⏰ Waktu Habis!',
+                                text: 'Game akan diselesaikan otomatis karena waktu sudah habis.',
+                                icon: 'warning',
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#f59e0b',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                showConfirmButton: true,
+                                timer: 3000,
+                                timerProgressBar: true,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                },
+                                willClose: () => {
+                                    if (form) {
+                                        form.submit();
+                                    }
+                                }
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching timer:', error);
+                    });
             }
 
             function updateProgress() {

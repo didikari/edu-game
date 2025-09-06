@@ -65,9 +65,21 @@ class StudentController extends Controller
         $studentId = Session::get('student_id');
         $classroomId = Session::get('classroom_id');
 
-        // Check if game belongs to student's classroom
         if ($game->classroom_id != $classroomId || $game->status !== 'published') {
             abort(404);
+        }
+
+        $existingResult = Result::where('student_id', $studentId)
+            ->where('game_id', $game->id)
+            ->first();
+
+        if ($existingResult) {
+            return redirect()->route('student.results')->with('info', 'Anda sudah mengerjakan game ini sebelumnya.');
+        }
+
+        $gameSessionKey = 'game_start_time_' . $game->id;
+        if (!Session::has($gameSessionKey)) {
+            Session::put($gameSessionKey, time());
         }
 
         $questions = $game->questions;
@@ -83,28 +95,47 @@ class StudentController extends Controller
         $studentId = Session::get('student_id');
         $classroomId = Session::get('classroom_id');
 
-        // Check if game belongs to student's classroom
         if ($game->classroom_id != $classroomId || $game->status !== 'published') {
             abort(404);
+        }
+
+        $existingResult = Result::where('student_id', $studentId)
+            ->where('game_id', $game->id)
+            ->first();
+
+        if ($existingResult) {
+            return redirect()->route('student.results')->with('info', 'Anda sudah mengerjakan game ini sebelumnya.');
+        }
+
+        $gameSessionKey = 'game_start_time_' . $game->id;
+        $isAutoSubmit = $request->input('auto_submit', false);
+
+        if (Session::has($gameSessionKey)) {
+            $startTime = Session::get($gameSessionKey);
+            $elapsedTime = time() - $startTime;
+            $timeLimit = $game->time_limit ?? 30;
+
+            if ($elapsedTime > $timeLimit && !$isAutoSubmit) {
+                return redirect()->route('student.games')->with('error', 'Waktu pengerjaan sudah habis!');
+            }
+        } else {
+            return redirect()->route('student.games')->with('error', 'Sesi game tidak valid!');
         }
 
                 $answers = $request->input('answers', []);
         $score = 0;
         $totalQuestions = $game->questions()->count();
 
-        // Calculate score with improved validation
         foreach ($game->questions as $question) {
             $studentAnswer = $answers[$question->id] ?? null;
             $correctAnswer = $question->answer;
 
-            // For memory match games, use the memory match score
             if ($game->game_type === 'memory_match') {
                 $memoryMatchScore = $request->input('memory_match_score', 0);
                 $totalPairs = count($question->options);
                 $score = $memoryMatchScore;
                 $percentage = ($score / $totalPairs) * 100;
 
-                // Create result directly
                 Result::create([
                     'student_id' => $studentId,
                     'game_id' => $game->id,
@@ -114,24 +145,24 @@ class StudentController extends Controller
                     'answers' => ['memory_match_score' => $memoryMatchScore],
                 ]);
 
+                $gameSessionKey = 'game_start_time_' . $game->id;
+                Session::forget($gameSessionKey);
+
                 return view('student.game-result', compact('game', 'score', 'percentage', 'totalQuestions'));
             }
 
-            // For word scramble games, use the arranged word score
             if ($game->game_type === 'word_scramble') {
                 $arrangedWord = $request->input('arranged_word', '');
                 $correctWord = $question->answer;
 
-                // Check if arranged word matches correct answer
                 if (strtolower(trim($arrangedWord)) === strtolower(trim($correctWord))) {
-                    $score = 1; // Full score for correct word
+                    $score = 1;
                 } else {
-                    $score = 0; // No score for incorrect word
+                    $score = 0;
                 }
 
-                $percentage = $score * 100; // 100% or 0%
+                $percentage = $score * 100;
 
-                // Create result directly
                 Result::create([
                     'student_id' => $studentId,
                     'game_id' => $game->id,
@@ -141,25 +172,24 @@ class StudentController extends Controller
                     'answers' => ['arranged_word' => $arrangedWord, 'correct_word' => $correctWord],
                 ]);
 
+                $gameSessionKey = 'game_start_time_' . $game->id;
+                Session::forget($gameSessionKey);
+
                 return view('student.game-result', compact('game', 'score', 'percentage', 'totalQuestions'));
             }
 
             if ($studentAnswer) {
-                // Clean and normalize answers
                 $cleanStudentAnswer = strtolower(trim($studentAnswer));
                 $cleanCorrectAnswer = strtolower(trim($correctAnswer));
 
-                // Simple exact match for now
                 if ($cleanStudentAnswer === $cleanCorrectAnswer) {
                     $score++;
                 }
             }
         }
 
-        // Calculate percentage
         $percentage = ($totalQuestions > 0) ? ($score / $totalQuestions) * 100 : 0;
 
-        // Create result
         Result::create([
             'student_id' => $studentId,
             'game_id' => $game->id,
@@ -169,7 +199,12 @@ class StudentController extends Controller
             'answers' => $answers,
         ]);
 
-        return view('student.game-result', compact('game', 'score', 'percentage', 'totalQuestions'));
+        $gameSessionKey = 'game_start_time_' . $game->id;
+        Session::forget($gameSessionKey);
+
+        $message = $isAutoSubmit ? 'Game selesai otomatis karena waktu habis!' : null;
+
+        return view('student.game-result', compact('game', 'score', 'percentage', 'totalQuestions', 'message'));
     }
 
     public function results()
@@ -191,5 +226,45 @@ class StudentController extends Controller
     {
         Session::forget(['student_id', 'student_name', 'student_school', 'classroom_id']);
         return redirect()->route('student.index');
+    }
+
+    public function getGameTimer(Game $game)
+    {
+        if (!Session::has('student_id')) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $studentId = Session::get('student_id');
+        $classroomId = Session::get('classroom_id');
+
+        if ($game->classroom_id != $classroomId || $game->status !== 'published') {
+            return response()->json(['error' => 'Game not found'], 404);
+        }
+
+        $existingResult = Result::where('student_id', $studentId)
+            ->where('game_id', $game->id)
+            ->first();
+
+        if ($existingResult) {
+            return response()->json(['error' => 'Game already completed'], 400);
+        }
+
+        $gameSessionKey = 'game_start_time_' . $game->id;
+        if (Session::has($gameSessionKey)) {
+            $startTime = Session::get($gameSessionKey);
+            $currentTime = time();
+            $elapsedTime = $currentTime - $startTime;
+            $timeLimit = $game->time_limit ?? 30;
+            $timeLeft = max(0, $timeLimit - $elapsedTime);
+
+            return response()->json([
+                'timeLeft' => $timeLeft,
+                'elapsedTime' => $elapsedTime,
+                'timeLimit' => $timeLimit,
+                'isExpired' => $timeLeft <= 0
+            ]);
+        } else {
+            return response()->json(['error' => 'Game session not found'], 400);
+        }
     }
 }

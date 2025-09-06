@@ -76,13 +76,7 @@
     @endforeach
 </form>
 
-<!-- Game Timer -->
-<div class="fixed bottom-6 right-6 bg-white rounded-full shadow-lg p-4">
-    <div class="text-center">
-        <div class="text-2xl font-bold text-gray-600" id="timer">00:00</div>
-        <div class="text-sm text-gray-500">Waktu</div>
-    </div>
-</div>
+<!-- Game Timer sudah ada di play-game.blade.php -->
 
 <script>
     // Default game navigation logic
