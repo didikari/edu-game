@@ -14,10 +14,16 @@
                     </div>
 
                     <div class="mt-4 md:mt-0">
-                        <a href="{{ route('guru.games.create') }}"
-                            class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
-                            <i class="fas fa-plus mr-2"></i>Buat Game
-                        </a>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <a href="{{ route('guru.games.guide') }}"
+                                class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-300">
+                                <i class="fas fa-book mr-2"></i>Panduan Game
+                            </a>
+                            <a href="{{ route('guru.games.create') }}"
+                                class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
+                                <i class="fas fa-plus mr-2"></i>Buat Game
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

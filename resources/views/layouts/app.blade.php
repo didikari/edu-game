@@ -69,21 +69,29 @@
                                 class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
                                 <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
                             </a>
-                            <a href="{{ route('admin.users') }}"
+                            <a href="{{ route('admin.users.index') }}"
                                 class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
-                                <i class="fas fa-users mr-2"></i>Kelola User
+                                <i class="fas fa-users mr-2"></i>User
                             </a>
-                            <a href="{{ route('admin.materials') }}"
+                            <a href="{{ route('admin.classrooms.index') }}"
                                 class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
-                                <i class="fas fa-book mr-2"></i>Kelola Materi
+                                <i class="fas fa-chalkboard-teacher mr-2"></i>Kelas
                             </a>
-                            <a href="{{ route('admin.games') }}"
+                            <a href="{{ route('admin.materials.index') }}"
                                 class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
-                                <i class="fas fa-gamepad mr-2"></i>Kelola Game
+                                <i class="fas fa-book mr-2"></i>Materi
+                            </a>
+                            <a href="{{ route('admin.questions.index') }}"
+                                class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                                <i class="fas fa-question-circle mr-2"></i>Soal
+                            </a>
+                            <a href="{{ route('admin.games.index') }}"
+                                class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                                <i class="fas fa-gamepad mr-2"></i>Game
                             </a>
                             <a href="{{ route('admin.results') }}"
                                 class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium transition-colors">
-                                <i class="fas fa-chart-line mr-2"></i>Laporan
+                                <i class="fas fa-chart-line mr-2"></i>Hasil & Laporan
                             </a>
                         @else
                             <!-- Guru Menu -->
@@ -122,6 +130,18 @@
                                     <a href="{{ route('admin.dashboard') }}"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
                                         <i class="fas fa-tachometer-alt mr-2"></i>Dashboard Admin
+                                    </a>
+                                    <a href="{{ route('admin.users.index') }}"
+                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                        <i class="fas fa-users mr-2"></i>User
+                                    </a>
+                                    <a href="{{ route('admin.classrooms.index') }}"
+                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                        <i class="fas fa-chalkboard-teacher mr-2"></i>Kelas
+                                    </a>
+                                    <a href="{{ route('admin.results') }}"
+                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                        <i class="fas fa-chart-line mr-2"></i>Hasil & Laporan
                                     </a>
                                 @else
                                     <a href="{{ route('guru.dashboard') }}"
@@ -173,11 +193,11 @@
                     <div class="flex items-center space-x-2">
                         @if (Auth::user()->isAdmin())
                             <!-- Admin Quick Actions -->
-                            <a href="{{ route('admin.users') }}"
+                            <a href="{{ route('admin.users.index') }}"
                                 class="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-md transition-colors">
                                 <i class="fas fa-users text-sm"></i>
                             </a>
-                            <a href="{{ route('admin.materials') }}"
+                            <a href="{{ route('admin.classrooms.index') }}"
                                 class="bg-green-500 hover:bg-green-600 text-white p-2 rounded-md transition-colors">
                                 <i class="fas fa-book text-sm"></i>
                             </a>
@@ -206,17 +226,17 @@
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
                                         <i class="fas fa-tachometer-alt mr-2"></i>Dashboard Admin
                                     </a>
-                                    <a href="{{ route('admin.users') }}"
+                                    <a href="{{ route('admin.users.index') }}"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                        <i class="fas fa-users mr-2"></i>Kelola User
+                                        <i class="fas fa-users mr-2"></i>User
                                     </a>
-                                    <a href="{{ route('admin.materials') }}"
+                                    <a href="{{ route('admin.classrooms.index') }}"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                        <i class="fas fa-book mr-2"></i>Kelola Materi
+                                        <i class="fas fa-chalkboard-teacher mr-2"></i>Kelas
                                     </a>
-                                    <a href="{{ route('admin.games') }}"
+                                    <a href="{{ route('admin.results') }}"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                        <i class="fas fa-gamepad mr-2"></i>Kelola Game
+                                        <i class="fas fa-chart-line mr-2"></i>Hasil & Laporan
                                     </a>
                                 @else
                                     <a href="{{ route('guru.dashboard') }}"

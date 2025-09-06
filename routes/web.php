@@ -50,10 +50,36 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
     // Results management
     Route::get('/results', [AdminController::class, 'results'])->name('results');
+
+    // Material management (Admin can manage all materials)
+    Route::get('/materials', [AdminController::class, 'materials'])->name('materials.index');
+    Route::get('/materials/create', [AdminController::class, 'createMaterial'])->name('materials.create');
+    Route::post('/materials', [AdminController::class, 'storeMaterial'])->name('materials.store');
+    Route::get('/materials/{material}/edit', [AdminController::class, 'editMaterial'])->name('materials.edit');
+    Route::put('/materials/{material}', [AdminController::class, 'updateMaterial'])->name('materials.update');
+    Route::delete('/materials/{material}', [AdminController::class, 'deleteMaterial'])->name('materials.delete');
+
+    // Question management (Admin can manage all questions)
+    Route::get('/questions', [AdminController::class, 'questions'])->name('questions.index');
+    Route::get('/questions/create', [AdminController::class, 'createQuestion'])->name('questions.create');
+    Route::post('/questions', [AdminController::class, 'storeQuestion'])->name('questions.store');
+    Route::get('/questions/{question}/edit', [AdminController::class, 'editQuestion'])->name('questions.edit');
+    Route::put('/questions/{question}', [AdminController::class, 'updateQuestion'])->name('questions.update');
+    Route::delete('/questions/{question}', [AdminController::class, 'deleteQuestion'])->name('questions.delete');
+
+    // Game management (Admin can manage all games)
+    Route::get('/games', [AdminController::class, 'games'])->name('games.index');
+    Route::get('/games/create', [AdminController::class, 'createGame'])->name('games.create');
+    Route::get('/games/guide', [AdminController::class, 'gameGuide'])->name('games.guide');
+    Route::post('/games', [AdminController::class, 'storeGame'])->name('games.store');
+    Route::get('/games/{game}/edit', [AdminController::class, 'editGame'])->name('games.edit');
+    Route::put('/games/{game}', [AdminController::class, 'updateGame'])->name('games.update');
+    Route::delete('/games/{game}', [AdminController::class, 'deleteGame'])->name('games.delete');
+    Route::post('/games/{game}/publish', [AdminController::class, 'publishGame'])->name('games.publish');
 });
 
 // Guru routes
-Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru'])->group(function () {
+Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru|admin'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'guruDashboard'])->name('dashboard');
 
     // Material management
@@ -75,6 +101,7 @@ Route::prefix('guru')->name('guru.')->middleware(['auth', 'role:guru'])->group(f
     // Game management
     Route::get('/games', [GuruController::class, 'games'])->name('games.index');
     Route::get('/games/create', [GuruController::class, 'createGame'])->name('games.create');
+    Route::get('/games/guide', [GuruController::class, 'gameGuide'])->name('games.guide');
     Route::post('/games', [GuruController::class, 'storeGame'])->name('games.store');
     Route::get('/games/{game}/edit', [GuruController::class, 'editGame'])->name('games.edit');
     Route::put('/games/{game}', [GuruController::class, 'updateGame'])->name('games.update');
